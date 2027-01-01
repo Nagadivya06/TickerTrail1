@@ -1,0 +1,361 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TickerTrail - Stock Dashboard</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#061226;color:#eef5ff}
+.sidebar{position:fixed;width:220px;height:100vh;background:#08172e;padding:25px 15px;border-right:1px solid #19385e}
+.logo{text-align:center;font-size:27px;font-weight:bold;margin-bottom:30px}
+.logo span{color:#19a9ff}
+nav button{width:100%;padding:13px;margin:4px 0;background:transparent;color:#c9d9ef;border:0;border-radius:9px;text-align:left;cursor:pointer;font-size:15px}
+nav button:hover,nav button.active{background:#10396c;color:white}
+main{margin-left:220px;padding:25px}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:30px}
+header h1 span{color:#19a9ff}
+header p{color:#91a8c8;margin-top:7px}
+.live{color:#19d99b}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin-bottom:22px}
+.card,.panel,.feature{background:#0c1e3c;border:1px solid #1b3760;border-radius:13px;padding:18px}
+.card p{color:#9bb1d0;font-size:13px}
+.card h2{margin:10px 0;color:white}
+.green{color:#19d99b}
+.content{display:grid;grid-template-columns:2fr 1fr;gap:18px}
+.panel{margin-bottom:20px}
+.panel h3{margin-bottom:18px}
+.chart{height:220px;width:100%}
+.watch div{display:flex;justify-content:space-between;padding:13px 0;border-bottom:1px solid #19385e}
+.features{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.feature{cursor:pointer;color:white;text-align:left;font-size:15px}
+.feature:hover{border-color:#19a9ff;background:#112b50}
+.feature span{color:#28b9ff;font-size:23px;display:block;margin-bottom:8px}
+.feature small{display:block;color:#9bb1d0;margin-top:5px}
+.page{display:none}
+.page.active{display:block}
+input{background:#07152b;border:1px solid #31527b;padding:12px;color:white;border-radius:8px;margin:12px 5px 12px 0;max-width:100%}
+.action{background:#078bdc;color:white;border:0;padding:12px 18px;border-radius:8px;cursor:pointer}
+.action:hover{background:#16aafa}
+.result{background:#071a34;border:1px solid #1b527e;padding:16px;margin-top:18px;border-radius:10px;line-height:1.8}
+table{width:100%;border-collapse:collapse}
+td,th{text-align:left;padding:12px;border-bottom:1px solid #234064}
+th{color:#65c9ff}
+.footer{text-align:center;color:#7991b2;margin-top:30px;font-size:12px}
+@media(max-width:900px){
+.sidebar{width:100%;height:auto;position:relative}
+nav{display:flex;overflow-x:auto}
+nav button{min-width:125px}
+main{margin-left:0;padding:15px}
+.cards{grid-template-columns:repeat(2,1fr)}
+.content{grid-template-columns:1fr}
+.features{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:500px){.features{grid-template-columns:1fr}header h1{font-size:22px}}
+</style>
+</head>
+
+<body>
+
+<aside class="sidebar">
+<div class="logo">Ticker<span>Trail</span></div>
+<nav>
+<button class="active" onclick="showPage('home',this)">⌂ Home</button>
+<button onclick="showPage('prices',this)">▥ View Prices</button>
+<button onclick="showPage('watchlist',this)">★ Watchlist Count</button>
+<button onclick="showPage('trade',this)">↗ Best Trade</button>
+<button onclick="showPage('streak',this)">♜ Best Streak</button>
+<button onclick="showPage('span',this)">▤ Stock Span</button>
+<button onclick="showPage('pair',this)">⇄ Budget Pair</button>
+<button onclick="showPage('search',this)">⌕ Search Price</button>
+<button onclick="showPage('planner',this)">▦ Budget Planner</button>
+</nav>
+</aside>
+
+<main>
+
+<header>
+<div>
+<h1>Welcome to <span>TickerTrail!</span></h1>
+<p>Your Smart Stock Market Companion</p>
+</div>
+<div class="live">● Demo Market</div>
+</header>
+
+<!-- HOME -->
+<section id="home" class="page active">
+
+<div class="cards">
+<div class="card"><p>TRACKED STOCKS</p><h2>4</h2><span class="green">Active Watchlist</span></div>
+<div class="card"><p>HIGHEST PRICE</p><h2>₹100</h2><span class="green">Day 1</span></div>
+<div class="card"><p>LOWEST PRICE</p><h2>₹60</h2><span>Sample Data</span></div>
+<div class="card"><p>BEST PRICE RISE</p><h2>₹25</h2><span class="green">Day 3 - Day 7</span></div>
+</div>
+
+<div class="content">
+<div>
+<div class="panel">
+<h3>📈 Stock Price Trend</h3>
+<canvas id="chart" class="chart"></canvas>
+</div>
+
+<h3 style="margin-bottom:15px">Explore Features</h3>
+<div class="features">
+<button class="feature" onclick="go('prices')"><span>▥</span>View Prices<small>Check stock prices</small></button>
+<button class="feature" onclick="go('watchlist')"><span>★</span>Watchlist Count<small>Count tracked stocks</small></button>
+<button class="feature" onclick="go('trade')"><span>↗</span>Best Trade<small>Find best profit</small></button>
+<button class="feature" onclick="go('streak')"><span>♜</span>Best Streak<small>Kadane's Algorithm</small></button>
+<button class="feature" onclick="go('span')"><span>▤</span>Stock Span<small>Calculate stock span</small></button>
+<button class="feature" onclick="go('pair')"><span>⇄</span>Budget Pair<small>Find best pair</small></button>
+<button class="feature" onclick="go('search')"><span>⌕</span>Search Price<small>Find a stock price</small></button>
+<button class="feature" onclick="go('planner')"><span>▦</span>Budget Planner<small>Dynamic Programming</small></button>
+</div>
+</div>
+
+<div class="panel watch">
+<h3>★ Your Watchlist</h3>
+<div>TCS <span>₹100</span></div>
+<div>INFY <span>₹80</span></div>
+<div>WIPRO <span>₹60</span></div>
+<div>HDFC <span>₹70</span></div>
+<p style="color:#19d99b;margin-top:15px">Track. Analyse. Invest Smart.</p>
+</div>
+</div>
+</section>
+
+<!-- VIEW PRICES -->
+<section id="prices" class="page panel">
+<h2>View Stock Prices</h2>
+<p style="margin:15px 0">Daily stock price information</p>
+<table>
+<tr><th>Day</th><th>Stock Price</th></tr>
+<tbody id="priceTable"></tbody>
+</table>
+</section>
+
+<!-- WATCHLIST -->
+<section id="watchlist" class="page panel">
+<h2>Watchlist Count</h2>
+<div id="watchResult" class="result"></div>
+</section>
+
+<!-- BEST TRADE -->
+<section id="trade" class="page panel">
+<h2>Best Trade Analysis</h2>
+<p style="margin:12px 0">Find the maximum possible profit.</p>
+<button class="action" onclick="bestTrade()">Calculate Best Trade</button>
+<div id="tradeResult" class="result">Click the button to analyse.</div>
+</section>
+
+<!-- BEST STREAK -->
+<section id="streak" class="page panel">
+<h2>Best Streak - Kadane's Algorithm</h2>
+<p style="margin:12px 0">Find the period with the highest total price rise.</p>
+<button class="action" onclick="bestStreak()">Find Best Streak</button>
+<div id="streakResult" class="result">Click to calculate.</div>
+</section>
+
+<!-- STOCK SPAN -->
+<section id="span" class="page panel">
+<h2>Stock Span</h2>
+<p style="margin:12px 0">Calculate the stock span for every day.</p>
+<button class="action" onclick="stockSpan()">Calculate Span</button>
+<div id="spanResult" class="result">Click to calculate.</div>
+</section>
+
+<!-- BUDGET PAIR -->
+<section id="pair" class="page panel">
+<h2>Budget Pair Finder</h2>
+<p>Find two stock prices that fit your budget.</p>
+<input id="budget" type="number" placeholder="Enter your budget">
+<button class="action" onclick="budgetPair()">Find Pair</button>
+<div id="pairResult" class="result"></div>
+</section>
+
+<!-- SEARCH PRICE -->
+<section id="search" class="page panel">
+<h2>Search Stock Price</h2>
+<p>Search for a price using Binary Search.</p>
+<input id="searchPrice" type="number" placeholder="Enter price">
+<button class="action" onclick="searchStock()">Search</button>
+<div id="searchResult" class="result"></div>
+</section>
+
+<!-- BUDGET PLANNER -->
+<section id="planner" class="page panel">
+<h2>Budget Planner - Dynamic Programming</h2>
+<p>Calculate the maximum amount usable within your budget.</p>
+<input id="dpBudget" type="number" placeholder="Enter budget">
+<button class="action" onclick="budgetPlanner()">Calculate</button>
+<div id="plannerResult" class="result"></div>
+</section>
+
+<div class="footer">
+TickerTrail | Smart Stock Market Analysis | Academic Project
+<br><br>
+Demo data only. Not connected to a live stock exchange.
+</div>
+
+</main>
+
+<script>
+
+// STOCK DATA
+const S=["TCS","INFY","WIPRO","TCS","HDFC","TCS","INFY"];
+const P=[100,80,60,70,60,75,85];
+
+// NAVIGATION
+function showPage(id,btn){
+document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+document.getElementById(id).classList.add("active");
+document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+if(btn)btn.classList.add("active");
+}
+function go(id){
+const btn=[...document.querySelectorAll("nav button")].find(b=>b.getAttribute("onclick").includes("'"+id+"'"));
+showPage(id,btn);
+}
+
+// VIEW PRICES
+document.getElementById("priceTable").innerHTML=
+P.map((p,i)=>`<tr><td>Day ${i+1}</td><td>₹${p}</td></tr>`).join("");
+
+// WATCHLIST COUNT
+let counts={};
+S.forEach(s=>counts[s]=(counts[s]||0)+1);
+document.getElementById("watchResult").innerHTML=
+Object.entries(counts).map(([s,n])=>`${s} tracked ${n} time(s)`).join("<br>");
+
+// BEST TRADE
+function bestTrade(){
+let min=P[0],profit=0,buy=0,sell=0,minDay=0;
+for(let i=1;i<P.length;i++){
+if(P[i]<min){min=P[i];minDay=i;}
+else if(P[i]-min>profit){
+profit=P[i]-min;
+buy=minDay;
+sell=i;
+}
+}
+document.getElementById("tradeResult").innerText=
+`Buy on Day ${buy+1} at ₹${P[buy]}
+Sell on Day ${sell+1} at ₹${P[sell]}
+Maximum Profit: ₹${profit}`;
+}
+
+// KADANE'S ALGORITHM
+function bestStreak(){
+let cur=0,max=0,start=0,left=0,right=0;
+for(let i=1;i<P.length;i++){
+if(cur<=0){cur=0;start=i-1;}
+cur+=P[i]-P[i-1];
+if(cur>max){max=cur;left=start;right=i;}
+}
+document.getElementById("streakResult").innerText=
+`Best Run: Day ${left+1} to Day ${right+1}
+Total Rise: ₹${max}`;
+}
+
+// STOCK SPAN
+function stockSpan(){
+let stack=[],out=[];
+for(let i=0;i<P.length;i++){
+while(stack.length&&P[stack[stack.length-1]]<=P[i])stack.pop();
+let span=stack.length?i-stack[stack.length-1]:i+1;
+out.push(`Day ${i+1}: ₹${P[i]} | Span = ${span}`);
+stack.push(i);
+}
+document.getElementById("spanResult").innerText=out.join("\n");
+}
+
+// BUDGET PAIR
+function budgetPair(){
+let t=Number(document.getElementById("budget").value);
+if(!t||t<0){document.getElementById("pairResult").innerText="Enter a valid budget.";return;}
+let a=[...P].sort((x,y)=>x-y);
+let i=0,j=a.length-1,best=0,pair=null;
+while(i<j){
+let sum=a[i]+a[j];
+if(sum>t)j--;
+else{
+if(sum>best){best=sum;pair=[a[i],a[j]];}
+i++;
+}
+}
+document.getElementById("pairResult").innerText=
+pair?`Best Pair: ₹${pair[0]} + ₹${pair[1]} = ₹${best}`:"No pair fits this budget.";
+}
+
+// BINARY SEARCH
+function searchStock(){
+let t=Number(document.getElementById("searchPrice").value);
+if(document.getElementById("searchPrice").value===""){
+document.getElementById("searchResult").innerText="Enter a price.";return;
+}
+let a=[...P].sort((x,y)=>x-y);
+let found=a.includes(t);
+document.getElementById("searchResult").innerText=
+`Sorted Prices: ${a.join(", ")}
+${found?"Price Found!":"Price Not Found."}`;
+}
+
+// DYNAMIC PROGRAMMING
+function budgetPlanner(){
+let t=Number(document.getElementById("dpBudget").value);
+if(document.getElementById("dpBudget").value===""||t<0||!Number.isInteger(t)){
+document.getElementById("plannerResult").innerText="Enter a valid non-negative whole-number budget.";
+return;
+}
+let dp=Array(t+1).fill(0);
+for(let p of P){
+for(let j=t;j>=p;j--){
+dp[j]=Math.max(dp[j],p+dp[j-p]);
+}
+}
+document.getElementById("plannerResult").innerText=
+`Your Budget: ₹${t}
+Maximum Amount Usable: ₹${dp[t]}`;
+}
+
+// DRAW CHART
+function drawChart(){
+let c=document.getElementById("chart");
+let ctx=c.getContext("2d");
+let w=c.clientWidth,h=c.clientHeight;
+let d=window.devicePixelRatio||1;
+c.width=w*d;c.height=h*d;ctx.scale(d,d);
+let pad=25;
+ctx.strokeStyle="#244368";ctx.lineWidth=1;
+for(let i=0;i<5;i++){
+let y=pad+i*(h-2*pad)/4;
+ctx.beginPath();ctx.moveTo(pad,y);ctx.lineTo(w-pad,y);ctx.stroke();
+}
+let min=50,max=110;
+let points=P.map((v,i)=>({
+x:pad+i*(w-2*pad)/(P.length-1),
+y:h-pad-(v-min)/(max-min)*(h-2*pad)
+}));
+let grad=ctx.createLinearGradient(0,0,0,h);
+grad.addColorStop(0,"rgba(25,169,255,.4)");
+grad.addColorStop(1,"rgba(25,169,255,0)");
+ctx.beginPath();
+ctx.moveTo(points[0].x,h-pad);
+points.forEach(p=>ctx.lineTo(p.x,p.y));
+ctx.lineTo(points[points.length-1].x,h-pad);
+ctx.closePath();ctx.fillStyle=grad;ctx.fill();
+ctx.beginPath();
+points.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));
+ctx.strokeStyle="#19a9ff";ctx.lineWidth=3;ctx.stroke();
+points.forEach(p=>{
+ctx.beginPath();ctx.arc(p.x,p.y,4,0,Math.PI*2);
+ctx.fillStyle="#52d5ff";ctx.fill();
+});
+}
+drawChart();
+window.addEventListener("resize",drawChart);
+
+</script>
+</body>
+</html>
